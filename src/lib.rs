@@ -3,6 +3,7 @@ use std::{
     thread::{self, JoinHandle},
 };
 
+
 pub struct ThreadPool {
     workers: Vec<Worker>,
     sender: mpsc::Sender<Job>,
@@ -54,5 +55,16 @@ impl Worker {
             }
         });
         Worker { id, thread }
+    }
+}
+
+
+impl Drop for ThreadPool{
+    fn drop(&mut self) {
+        for worker in &mut self.workers.drain(..){
+            println!("Shutting down worker {}", worker.id);
+
+            worker.thread.join().unwrap();
+        }
     }
 }
